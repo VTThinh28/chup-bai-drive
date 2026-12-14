@@ -137,7 +137,7 @@ textarea.inp{min-height:160px;resize:vertical;font-size:15px}
    gửi lên Google Drive qua một Apps Script của chính thầy cô.
    Thư mục trên Drive: HK1 - <tên bài kiểm tra> / Lớp <lớp hoặc phòng>.
    Ảnh tạm và cài đặt chỉ lưu trên máy này. */
-const VERSION = '1.3';
+const VERSION = '1.4';
 const REPO = 'https://github.com/VTThinh28/chup-bai-drive';
 const CFG_KEY = 'chupbai.cfg.v1';
 const VIEW_KEY = 'chupbai.view.v1';
@@ -151,7 +151,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const fmtMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
 
 /* ---------- cài đặt (localStorage) ---------- */
-const DEF = { api: '', key: '', hk: '1', bai: '', lop: '', bais: [], lopGanDay: [], folders: {}, maxSide: 2600 };
+const DEF = { api: '', key: '', hk: '1', bai: '', lop: '', bais: [], lopGanDay: [], thuMuc: '', thuMucs: [], folders: {}, maxSide: 2600 };
 let cfg = loadCfg();
 function loadCfg() {
   try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); }
@@ -198,14 +198,15 @@ const DB = (() => {
 const S = { recs: new Map(), screen: 'list', sid: null, pumping: false, timer: 0, pick: null, modal: null, work: [], working: false };
 
 /* ---------- bài làm: mỗi bài là một file PDF "Bài 01.pdf" ---------- */
-// ky = "HK1 - <tên bài kiểm tra>" (thư mục cấp 1), lop = lớp hoặc phòng (thư mục "Lớp …" bên trong).
-function curKy() { const b = cfg.bai.trim(); return 'HK' + cfg.hk + (b ? ' - ' + b : ''); }
-function curLop() { return cfg.lop.trim(); }
-function folderLabel(ky, lop) { return ky + ' / Lớp ' + lop.replace(/\//g, '-'); }
+// Từ bản 1.4: thầy gõ một tên thư mục (vd "Cuối kì 1 lớp 6-7"), mọi bài lưu thẳng vào đó: ky = tên thư mục, lop = "".
+// Bài chụp bằng bản cũ: ky = "HK1 - <tên bài>", lop = lớp (thư mục "Lớp …" bên trong), vẫn gửi tiếp như cũ.
+function curKy() { return String(cfg.thuMuc || '').trim(); }
+function curLop() { return ''; }
+function folderLabel(ky, lop) { return lop ? ky + ' / Lớp ' + lop.replace(/\//g, '-') : ky; }
 function papers(ky, lop) {
   return [...S.recs.values()].filter(r => r.ky === ky && r.lop === lop).sort((a, b) => a.n - b.n);
 }
-function label(r) { return 'Bài ' + pad2(r.n) + ' · Lớp ' + r.lop; }
+function label(r) { return 'Bài ' + pad2(r.n) + (r.lop ? ' · Lớp ' + r.lop : ''); }
 function fileNameOf(r) { return 'Bài ' + pad2(r.n) + '.pdf'; }
 function newPaper(ky, lop) {
   const ns = papers(ky, lop).map(r => r.n);
@@ -450,7 +451,7 @@ async function sendPdf(r) {
     if (!imgs.length) throw fatal('Bài chưa có trang nào.');
     const name = fileNameOf(r);
     const pdf = makePdf(imgs, name.replace(/\.pdf$/, '') + ' – Lớp ' + r.lop + ' – ' + r.ky);
-    const out = await api({ action: 'upload', ky: r.ky, lop: r.lop, name, oldName: r.fileName && r.fileName !== name ? r.fileName : '', mime: 'application/pdf', data: await toB64(pdf) });
+    const out = await api({ action: 'upload', ky: r.ky, lop: r.lop, thuMuc: r.lop ? '' : r.ky, name, oldName: r.fileName && r.fileName !== name ? r.fileName : '', mime: 'application/pdf', data: await toB64(pdf) });
     r.fileName = name; r.fileId = out.id || ''; r.fileUrl = out.url || ''; r.sentRev = built; r.sentAt = Date.now(); r.size = pdf.size;
     if (out.folderUrl) { cfg.folders[r.ky + '|' + r.lop] = { url: out.folderUrl, id: out.folderId || '' }; saveCfg(); }
     if (r.rev === built) r.status = 'xong';
@@ -466,7 +467,7 @@ async function sendPdf(r) {
 async function sendDelete(r) {
   r.status = 'dang'; await saveRec(r); render();
   try {
-    if (r.fileName) await api({ action: 'delete', ky: r.ky, lop: r.lop, name: r.fileName });
+    if (r.fileName) await api({ action: 'delete', ky: r.ky, lop: r.lop, thuMuc: r.lop ? '' : r.ky, name: r.fileName });
     if (r.pages.length) { r.fileName = ''; r.fileId = ''; r.fileUrl = ''; r.status = 'cho'; await saveRec(r); return; }
     S.recs.delete(r.sid); await DB.del(r.sid);
   } catch (e) {
@@ -568,8 +569,7 @@ async function backToList() {
 // Mở camera ngay trong lúc bấm nút (trình duyệt chỉ cho mở khi người dùng vừa bấm).
 function openCam(sid, replace) { S.pick = { sid, replace: replace || null }; const i = $('#inCam'); i.value = ''; i.click(); }
 function startPaper() {
-  if (!cfg.bai.trim()) { toast('Thầy gõ tên bài kiểm tra trước nhé.'); const el = $('#inBai'); if (el) el.focus(); return; }
-  if (!curLop()) { toast('Thầy gõ lớp hoặc phòng trước nhé.'); const el = $('#inLop'); if (el) el.focus(); return; }
+  if (!curKy()) { toast('Thầy gõ tên thư mục trước nhé, vd: Cuối kì 1 lớp 6-7.'); const el = $('#inThuMuc'); if (el) el.focus(); return; }
   const sid = newPaper(curKy(), curLop());
   openCam(sid);
   openStudent(sid);
@@ -589,8 +589,9 @@ function showAfterShot(sid) {
   const n = r.pages.length;
   openModal('<h3>Bài ' + pad2(r.n) + ': đã chụp ' + n + ' trang</h3><div class="col">' +
     '<button class="btn pri big" data-act="cam">📷 Chụp tiếp trang ' + (n + 1) + '</button>' +
-    '<button class="btn big" data-act="next">Chụp học sinh tiếp theo ›</button>' +
-    '<button class="btn big" data-act="back">Xong</button></div>');
+    '<button class="btn big" data-act="next">✓ Hoàn thành bài này, chụp em tiếp ›</button>' +
+    '<button class="btn big" data-act="back">Hoàn thành, nghỉ chụp</button></div>' +
+    '<p class="hint" style="margin:10px 0 0">Bấm “Hoàn thành” là ' + n + ' trang gộp thành 1 file PDF của em này và lưu vào thư mục ' + esc(r.lop ? folderLabel(r.ky, r.lop) : r.ky) + '.</p>');
 }
 function saveView() { try { sessionStorage.setItem(VIEW_KEY, JSON.stringify({ screen: S.screen, sid: S.sid })); } catch (e) {} }
 
@@ -641,21 +642,16 @@ function render() {
     h += '<div class="card"><h2>Chưa kết nối Google Drive</h2><p class="muted small" style="margin:0 0 10px">Làm một lần trên máy tính: mở Cài đặt, bấm “Chép mã máy chủ”, dán vào script.google.com và triển khai theo hướng dẫn. Điện thoại thì quét mã QR trong Cài đặt của máy tính là xong.</p>' +
          '<div class="row"><button class="btn pri" data-act="settings">Mở Cài đặt</button><a class="btn" href="' + REPO + '#readme" target="_blank" rel="noopener">Xem hướng dẫn</a></div></div>';
   }
-  const goiYBai = uniq((cfg.bais || []).concat(['Giữa kì', 'Cuối kì', '15 phút']));
-  const goiYLop = uniq((cfg.lopGanDay || []).concat([...S.recs.values()].map(r => r.lop)));
+  const goiY = uniq((cfg.thuMucs || []).concat([...S.recs.values()].filter(r => !r.lop).map(r => r.ky)));
   h += '<div class="card">' +
-       '<label class="f">Học kì</label><div class="seg">' +
-       ['1', '2'].map(v => '<button class="btn' + (cfg.hk === v ? ' pri' : '') + '" data-act="hk" data-v="' + v + '" aria-pressed="' + (cfg.hk === v) + '">Học kì ' + v + '</button>').join('') + '</div>' +
-       '<label class="f" for="inBai" style="margin-top:12px">Bài kiểm tra</label>' +
-       '<input class="inp" id="inBai" list="dsBai" value="' + esc(cfg.bai) + '" placeholder="VD: Giữa kì Toán 6" autocomplete="off">' +
-       '<datalist id="dsBai">' + goiYBai.map(k => '<option value="' + esc(k) + '">').join('') + '</datalist>' +
-       '<label class="f" for="inLop" style="margin-top:12px">Lớp hoặc phòng</label>' +
-       '<input class="inp" id="inLop" list="dsLop" value="' + esc(cfg.lop) + '" placeholder="VD: 6/7 hoặc Phòng 12" autocomplete="off">' +
-       '<datalist id="dsLop">' + goiYLop.map(k => '<option value="' + esc(k) + '">').join('') + '</datalist>' +
+       '<label class="f" for="inThuMuc">Tên thư mục</label>' +
+       '<input class="inp" id="inThuMuc" list="dsThuMuc" value="' + esc(cfg.thuMuc || '') + '" placeholder="VD: Cuối kì 1 lớp 6-7" autocomplete="off">' +
+       '<datalist id="dsThuMuc">' + goiY.map(k => '<option value="' + esc(k) + '">').join('') + '</datalist>' +
+       '<p class="hint" style="margin:8px 0 0">Mỗi lớp một thư mục. Mỗi em chụp đủ các trang rồi bấm “Hoàn thành”, app gộp thành 1 file PDF và lưu vào thư mục này (nằm trong thư mục “Chụp bài (app)” trên Drive).</p>' +
        '</div>';
   h += '<button class="btn pri big" data-act="newPaper">📷 Chụp bài mới</button>';
   const ky = curKy(), lop = curLop();
-  if (cfg.bai.trim() && lop) {
+  if (ky) {
     const list = papers(ky, lop).filter(r => r.pages.length);
     const saved = list.filter(r => r.status === 'xong').length;
     const fd = cfg.folders[ky + '|' + lop];
@@ -663,7 +659,7 @@ function render() {
          '<span class="small">' + (list.length ? 'Đã lưu ' + saved + '/' + list.length + ' bài lên Drive' : 'Chưa chụp bài nào.') + '</span>' +
          (list.length - saved ? ' <span class="muted small">· ' + (list.length - saved) + ' bài đang chờ</span>' : '') + '</div></div>' +
          (fd ? '<div class="row" style="margin-top:10px"><a class="btn sm" href="' + esc(fd.url) + '" target="_blank" rel="noopener">Mở thư mục</a><button class="btn sm pri" data-act="copyFolder">Chép link thư mục</button></div>' +
-               '<p class="hint" style="margin:8px 0 0">Chụp xong, thầy gửi link thư mục này cho Claude để chấm.</p>' : '') +
+               '<p class="hint" style="margin:8px 0 0">Chụp xong, mở app Chấm bài, bấm “Lấy bài từ Drive” rồi chọn thư mục này, Claude sẽ chấm.</p>' : '') +
          '</div>';
     if (list.length) h += '<div class="list">' + list.map(rowHtml).join('') + '</div>';
   }
@@ -688,7 +684,7 @@ function renderPaper(main, foot, footIn) {
     else if (s === 'dang') msg = 'Đang gộp và lưu lên Drive…';
     else if (s === 'loi') msg = '⚠ ' + esc(r.err) + ' <button class="btn sm" data-act="retryOne">Thử lại</button>';
     else if (s === 'cho') msg = 'Đang chờ gửi lên Drive.';
-    else msg = 'Chưa lưu. Chụp đủ các trang rồi bấm “Bài tiếp theo” hoặc “Xong”, app sẽ gộp thành 1 file PDF và lưu lên Drive.';
+    else msg = 'Chưa lưu. Chụp đủ các trang rồi bấm “Hoàn thành”, app sẽ gộp thành 1 file PDF và lưu lên Drive.';
     h += '<div class="status ' + (s === 'cho-xoa' ? 'cho' : s) + '">' + msg + '</div>';
   } else {
     h += '<p class="hint">Chụp lần lượt từng trang của bài này. Đặt bài trên mặt bàn, chụp thẳng từ trên xuống, đủ sáng, thấy đủ 4 góc giấy.</p>';
@@ -707,7 +703,7 @@ function renderPaper(main, foot, footIn) {
   }
   h += '<p class="hint" style="margin-top:14px">Vừa chụp mà ảnh không hiện (máy yếu hay tải lại trang): thầy chụp lại trang đó.</p>';
   main.innerHTML = h;
-  footIn.innerHTML = '<button class="btn" data-act="back">Xong</button><button class="btn pri" data-act="next">Bài tiếp theo ›</button>';
+  footIn.innerHTML = '<button class="btn" data-act="back">Hoàn thành, nghỉ</button><button class="btn pri" data-act="next">✓ Hoàn thành, em tiếp ›</button>';
   foot.hidden = false;
 }
 
@@ -919,6 +915,10 @@ document.addEventListener('change', e => {
   if (t.id === 'inCam' || t.id === 'inPick') {
     const files = [...(t.files || [])]; const pk = S.pick; S.pick = null;
     if (files.length && pk && pk.sid) { addFiles(files, pk.sid, pk.replace); showAfterShot(pk.sid); }
+  } else if (t.id === 'inThuMuc') {
+    // Dấu / không đặt được trong tên thư mục Drive: "lớp 6/7" thành "lớp 6-7".
+    const v = gon(t.value).replace(/[\\/]+/g, '-');
+    cfg.thuMuc = v; if (v) cfg.thuMucs = remember(cfg.thuMucs, v); saveCfg(); render();
   } else if (t.id === 'inBai') {
     const v = gon(t.value);
     cfg.bai = v; if (v) cfg.bais = remember(cfg.bais, v); saveCfg(); render();

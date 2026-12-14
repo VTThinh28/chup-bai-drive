@@ -1,15 +1,15 @@
 # Chụp bài → Drive
 
-App chụp bài kiểm tra trên điện thoại. Mỗi bài có 2–3 trang, app gộp các trang thành **một file PDF** (Bài 01, Bài 02…) và lưu vào Google Drive của thầy cô. Chụp xong, thầy cô gửi link thư mục cho Claude để chấm. Claude đọc tên học sinh ngay trên bài làm.
+App chụp bài kiểm tra trên điện thoại. Mỗi bài có 2–3 trang, app gộp các trang thành **một file PDF** (Bài 01, Bài 02…) và lưu vào Google Drive của thầy cô. Chụp xong, mở app Chấm bài trên Claude, bấm **Lấy bài từ Drive** và chọn thư mục, Claude tự lấy bài về chấm. Claude đọc tên học sinh ngay trên bài làm.
 
 **Mở app:** https://vtthinh28.github.io/chup-bai-drive/
 
 ## App làm gì
 
 - Chạy ngay trên trình duyệt điện thoại (Chrome, Safari), không cần cài.
-- Thầy cô chọn học kì, gõ tên bài kiểm tra và lớp (hoặc phòng thi), rồi bấm **Chụp bài mới**.
+- Thầy cô gõ **tên thư mục** (ví dụ "Cuối kì 1 lớp 6-7"), rồi bấm **Chụp bài mới**.
 - Mỗi bài thành 1 file PDF: `Bài 01.pdf`, `Bài 02.pdf`…
-- File nằm theo cây thư mục: `Chụp bài (app) / HK1 - Giữa kì / Lớp 6-7 /`.
+- File nằm trong `Chụp bài (app) / <tên thư mục> /` trên Drive. Bài chụp bằng bản trước 1.4 nằm ở `Chụp bài (app) / HK1 - <tên bài> / Lớp <lớp> /`.
 - Chụp lại một trang thì app gửi lại file PDF mới, file cũ vào thùng rác Drive.
 - Mất mạng vẫn chụp được. Có mạng lại, app tự gửi tiếp.
 
@@ -36,13 +36,13 @@ Nút **Chép mã máy chủ** không dùng được thì chép tay: mở [mã m�
 
 ## Chụp bài
 
-1. Chọn **Học kì 1** hoặc **Học kì 2**. Gõ tên **bài kiểm tra** (ví dụ "Giữa kì Toán 6") và **lớp hoặc phòng** (ví dụ 6/7, Phòng 12).
+1. Gõ **tên thư mục**, mỗi lớp một thư mục, ví dụ "Cuối kì 1 lớp 6-7" (dấu / tự đổi thành -).
 2. Bấm **📷 Chụp bài mới**. Camera mở ngay, chụp trang 1.
 3. Chụp xong mỗi trang, app hiện ngay bảng 3 nút:
    - **📷 Chụp tiếp trang 2** (3, 4…): camera mở luôn.
-   - **Chụp học sinh tiếp theo ›**: app gộp và lưu bài vừa chụp, rồi mở camera cho bài kế tiếp.
-   - **Xong**: lưu bài vừa chụp và về màn hình chính.
-4. Chụp xong, bấm **Xong**. Ở màn hình chính, bấm **Chép link thư mục** và gửi cho Claude để chấm.
+   - **✓ Hoàn thành bài này, chụp em tiếp ›**: app gộp các trang vừa chụp thành 1 file PDF, lưu lên Drive, rồi mở camera cho em kế tiếp.
+   - **Hoàn thành, nghỉ chụp**: lưu bài vừa chụp và về màn hình chính.
+4. Chụp xong cả lớp, mở app Chấm bài trên Claude, bấm **Lấy bài từ Drive**, chọn thư mục vừa chụp. Claude tự lấy từng file về chấm.
 
 Mẹo chụp: đặt bài trên mặt bàn, chụp thẳng từ trên xuống, đủ sáng, không có bóng tay, thấy đủ 4 góc giấy. Bấm vào ảnh nhỏ để xem lớn, kiểm tra chữ có rõ không.
 
@@ -61,6 +61,7 @@ Mẹo chụp: đặt bài trên mặt bàn, chụp thẳng từ trên xuống, �
 - **"Máy chủ trả về trang web thay vì dữ liệu"**: lúc triển khai chưa chọn "Bất kỳ ai", hoặc URL không có đuôi `/exec`.
 - **"Sai mã bí mật"**: mã trong app khác dòng `MA_BI_MAT`.
 - **"Máy chủ chưa đổi mã bí mật"**: mã dán vào script.google.com vẫn còn dòng `'doi-ma-nay'`. Bấm lại **Chép mã máy chủ** rồi dán đè, hoặc sửa tay dòng đó.
+- **Máy chủ bản 1.0 (cài trước 14/12/2026)** chưa hiểu "tên thư mục": bài sẽ nằm trong `<tên thư mục> / Lớp chưa rõ /`. Dán Code.gs mới rồi triển khai phiên bản mới như dòng dưới.
 - **Sửa Code.gs sau khi đã triển khai** (đổi mã, đổi thư mục): **Triển khai → Quản lý các tùy chọn triển khai** (Manage deployments) → biểu tượng bút chì → Phiên bản: **Phiên bản mới** (New version) → **Triển khai**. URL giữ nguyên.
 - **Muốn lưu vào thư mục có sẵn**: điền mã thư mục vào dòng `ID_THU_MUC_GOC` trong Code.gs, rồi triển khai phiên bản mới.
 - **Đổi điện thoại**: mở app trên máy mới, quét lại mã QR trong Cài đặt của máy đang dùng.
