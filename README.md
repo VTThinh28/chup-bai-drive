@@ -42,7 +42,7 @@ Nút **Chép mã máy chủ** không dùng được thì chép tay: mở [mã m�
    - **📷 Chụp tiếp trang 2** (3, 4…): camera mở luôn.
    - **✓ Hoàn thành bài này, chụp em tiếp ›**: app gộp các trang vừa chụp thành 1 file PDF, lưu lên Drive, rồi mở camera cho em kế tiếp.
    - **Hoàn thành, nghỉ chụp**: lưu bài vừa chụp và về màn hình chính.
-4. Chụp xong cả lớp, mở app Chấm bài trên Claude, bấm **Lấy bài từ Drive**, chọn thư mục vừa chụp. Claude tự lấy từng file về chấm.
+4. Chụp xong cả lớp, bấm **Hoàn thành, nghỉ chụp**. Màn hình chính có nút **✓ Mở app Chấm bài để chấm** (đợi app báo đã lưu hết rồi hãy bấm). Trong app Chấm bài bấm **Lấy bài từ Drive**, chọn thư mục vừa chụp, Claude tự lấy từng file về chấm. Link app Chấm bài đổi được trong ⚙ Cài đặt.
 
 Mẹo chụp: đặt bài trên mặt bàn, chụp thẳng từ trên xuống, đủ sáng, không có bóng tay, thấy đủ 4 góc giấy. Bấm vào ảnh nhỏ để xem lớn, kiểm tra chữ có rõ không.
 

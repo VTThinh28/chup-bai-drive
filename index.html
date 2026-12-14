@@ -137,8 +137,11 @@ textarea.inp{min-height:160px;resize:vertical;font-size:15px}
    gửi lên Google Drive qua một Apps Script của chính thầy cô.
    Thư mục trên Drive: HK1 - <tên bài kiểm tra> / Lớp <lớp hoặc phòng>.
    Ảnh tạm và cài đặt chỉ lưu trên máy này. */
-const VERSION = '1.4';
+const VERSION = '1.5';
 const REPO = 'https://github.com/VTThinh28/chup-bai-drive';
+// App Chấm bài của thầy (trên Claude). Chụp xong bấm nút là mở app đó để lấy bài từ Drive về chấm.
+const CHAM_URL = 'https://claude.ai/artifact/6qu2PCcrr32zQvdRzk4ERP';
+const chamUrl = () => (/^https:\/\/claude\.ai\//.test(cfg.chamUrl || '') ? cfg.chamUrl : CHAM_URL);
 const CFG_KEY = 'chupbai.cfg.v1';
 const VIEW_KEY = 'chupbai.view.v1';
 const QUALITY = 0.85;
@@ -151,7 +154,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const fmtMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
 
 /* ---------- cài đặt (localStorage) ---------- */
-const DEF = { api: '', key: '', hk: '1', bai: '', lop: '', bais: [], lopGanDay: [], thuMuc: '', thuMucs: [], folders: {}, maxSide: 2600 };
+const DEF = { api: '', key: '', chamUrl: '', hk: '1', bai: '', lop: '', bais: [], lopGanDay: [], thuMuc: '', thuMucs: [], folders: {}, maxSide: 2600 };
 let cfg = loadCfg();
 function loadCfg() {
   try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); }
@@ -591,6 +594,7 @@ function showAfterShot(sid) {
     '<button class="btn pri big" data-act="cam">📷 Chụp tiếp trang ' + (n + 1) + '</button>' +
     '<button class="btn big" data-act="next">✓ Hoàn thành bài này, chụp em tiếp ›</button>' +
     '<button class="btn big" data-act="back">Hoàn thành, nghỉ chụp</button></div>' +
+    '<p class="hint" style="margin:10px 0 0">Chụp hết lớp thì bấm “Hoàn thành, nghỉ chụp”: màn hình chính có nút “Mở app Chấm bài” để lấy bài về chấm.</p>' +
     '<p class="hint" style="margin:10px 0 0">Bấm “Hoàn thành” là ' + n + ' trang gộp thành 1 file PDF của em này và lưu vào thư mục ' + esc(r.lop ? folderLabel(r.ky, r.lop) : r.ky) + '.</p>');
 }
 function saveView() { try { sessionStorage.setItem(VIEW_KEY, JSON.stringify({ screen: S.screen, sid: S.sid })); } catch (e) {} }
@@ -659,7 +663,11 @@ function render() {
          '<span class="small">' + (list.length ? 'Đã lưu ' + saved + '/' + list.length + ' bài lên Drive' : 'Chưa chụp bài nào.') + '</span>' +
          (list.length - saved ? ' <span class="muted small">· ' + (list.length - saved) + ' bài đang chờ</span>' : '') + '</div></div>' +
          (fd ? '<div class="row" style="margin-top:10px"><a class="btn sm" href="' + esc(fd.url) + '" target="_blank" rel="noopener">Mở thư mục</a><button class="btn sm pri" data-act="copyFolder">Chép link thư mục</button></div>' +
-               '<p class="hint" style="margin:8px 0 0">Chụp xong, mở app Chấm bài, bấm “Lấy bài từ Drive” rồi chọn thư mục này, Claude sẽ chấm.</p>' : '') +
+               '' : '') +
+         (list.length ? '<a class="btn pri big" style="margin-top:12px" href="' + esc(chamUrl()) + '" target="_blank" rel="noopener">✓ Mở app Chấm bài để chấm</a>' +
+           '<p class="hint" style="margin:8px 0 0">' + (list.length - saved
+             ? '⚠ Còn ' + (list.length - saved) + ' bài chưa lưu xong lên Drive. Để app này mở cho lưu xong rồi hãy bấm, kẻo thiếu bài.'
+             : 'Trong app Chấm bài: chọn kỳ ở đầu trang, bấm “Lấy bài từ Drive”, chọn thư mục “' + esc(ky) + '” (nằm trên cùng). Claude tự chấm.') + '</p>' : '') +
          '</div>';
     if (list.length) h += '<div class="list">' + list.map(rowHtml).join('') + '</div>';
   }
@@ -739,6 +747,7 @@ function showSettings() {
     '<label class="f" for="sKey" style="margin-top:10px">Mã bí mật</label><input class="inp" id="sKey" value="' + esc(cfg.key) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
     '<div class="acts"><button class="btn pri" id="sTest">Lưu và kiểm tra</button><button class="btn" id="sQr">Mã QR cho điện thoại</button><button class="btn" id="sCode">Chép mã máy chủ</button></div>' +
     '<p class="small" id="sMsg" style="margin:10px 0 0"></p></div>' +
+    '<div class="sec"><b>App Chấm bài</b><label class="f" for="sCham" style="margin-top:10px">Link app Chấm bài trên Claude</label><input class="inp" id="sCham" value="' + esc(chamUrl()) + '" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="small muted" style="margin:6px 0 0">Để trống là dùng link có sẵn.</p></div>' +
     '<div class="sec"><b>Ảnh chụp</b><label class="f" for="sSide" style="margin-top:10px">Độ nét khi lưu</label><select class="inp" id="sSide">' +
     [[2000, 'Vừa (2000 px), file nhẹ'], [2600, 'Cao (2600 px), nên dùng'], [3200, 'Rất cao (3200 px), file nặng']].map(o => '<option value="' + o[0] + '"' + (+cfg.maxSide === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
     '</select></div>' +
@@ -786,6 +795,7 @@ function showSettings() {
   m.querySelector('#sQr').onclick = () => { saveConn(); showQr(); };
   m.querySelector('#sClose').onclick = () => { saveConn(); closeModal(); pump(); };
   m.querySelector('#sSide').onchange = e => { cfg.maxSide = +e.target.value; saveCfg(); };
+  m.querySelector('#sCham').onchange = e => { const v = e.target.value.trim(); cfg.chamUrl = v === CHAM_URL ? '' : v; if (v && !/^https:\/\/claude\.ai\//.test(v)) toast('Link phải bắt đầu bằng https://claude.ai/ , app dùng link có sẵn.'); saveCfg(); };
   m.querySelector('#sClean').onclick = async () => {
     closeModal();
     const done = [...S.recs.values()].filter(r => r.status === 'xong' && r.pages.length);
