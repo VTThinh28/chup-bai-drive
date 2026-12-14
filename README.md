@@ -1,22 +1,8 @@
-# Chấm bài
-
-Từ 14/12/2026, địa chỉ https://vtthinh28.github.io/chup-bai-drive/ mở thẳng app **Chấm bài** trên Claude: https://claude.ai/artifact/6qu2PCcrr32zQvdRzk4ERP
-
-App Chấm bài chụp bài kiểm tra trên điện thoại, Claude chấm từng ý, ra bảng điểm và file Word. Dùng cho giữa kì, cuối kì, thi thử, kiểm tra thường xuyên. Ảnh gửi thẳng cho Claude nên **không cần kết nối Google Drive**. Cần đăng nhập claude.ai trên điện thoại.
-
-- Biểu tượng đã thêm ra màn hình chính trước đây vẫn dùng được, bấm vào là mở app Chấm bài.
-- Muốn xem trang mở app mà không tự chuyển: thêm `?o=0` vào cuối địa chỉ.
-- App cũ lưu ảnh thành PDF trên Google Drive vẫn còn ở https://vtthinh28.github.io/chup-bai-drive/ban-cu/ (hướng dẫn bên dưới).
-
----
-
-# App cũ: Chụp bài → Drive
+# Chụp bài → Drive
 
 App chụp bài kiểm tra trên điện thoại. Mỗi bài có 2–3 trang, app gộp các trang thành **một file PDF** (Bài 01, Bài 02…) và lưu vào Google Drive của thầy cô. Chụp xong, thầy cô gửi link thư mục cho Claude để chấm. Claude đọc tên học sinh ngay trên bài làm.
 
-**Mở app cũ:** https://vtthinh28.github.io/chup-bai-drive/ban-cu/
-
-Ảnh chụp dở, địa chỉ máy chủ và mã bí mật đã lưu trong app trước đây vẫn còn, vì app cũ vẫn nằm cùng địa chỉ trang.
+**Mở app:** https://vtthinh28.github.io/chup-bai-drive/
 
 ## App làm gì
 
@@ -91,7 +77,6 @@ App chạy trên GitHub Pages. Bật một lần: **Settings → Pages → Build
 
 ## Thành phần
 
-- `index.html`: trang mở app Chấm bài trên Claude.
-- `ban-cu/index.html`: toàn bộ app cũ Chụp bài → Drive. App tự gộp ảnh thành PDF, không dùng thư viện ngoài.
+- `index.html`: toàn bộ app. App tự gộp ảnh thành PDF, không dùng thư viện ngoài.
 - `apps-script/Code.gs`: máy chủ nhỏ trên Google Apps Script, nhận file và lưu vào Drive.
 - `vendor/qrcode.js`: tạo mã QR, thư viện [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) của Kazuhiko Arase, giấy phép MIT.
