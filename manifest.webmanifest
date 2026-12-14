@@ -1,7 +1,7 @@
 {
-  "name": "Chụp bài → Drive",
-  "short_name": "Chụp bài",
-  "description": "Chụp bài kiểm tra, gộp các trang của mỗi bài thành một file PDF và lưu vào Google Drive.",
+  "name": "Chấm bài",
+  "short_name": "Chấm bài",
+  "description": "Mở app Chấm bài: chụp bài kiểm tra, Claude chấm từng ý, bảng điểm, xuất file Word.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
