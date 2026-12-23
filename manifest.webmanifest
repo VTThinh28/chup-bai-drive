@@ -1,6 +1,6 @@
 {
-  "name": "Chụp bài → Drive",
-  "short_name": "Chụp bài",
+  "name": "Chụp bài kiểm tra",
+  "short_name": "Chụp bài kiểm tra",
   "description": "Chụp bài kiểm tra, gộp các trang của mỗi bài thành một file PDF và lưu vào Google Drive.",
   "lang": "vi",
   "start_url": "./",

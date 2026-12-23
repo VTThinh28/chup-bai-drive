@@ -1,4 +1,4 @@
-# Chụp bài → Drive
+# Chụp bài kiểm tra
 
 App chụp bài kiểm tra trên điện thoại. Mỗi bài có 2–3 trang, app gộp các trang thành **một file PDF** (Bài 01, Bài 02…) và lưu vào Google Drive của thầy cô. Chụp xong, mở app Chấm bài trên Claude, bấm **Lấy bài từ Drive** và chọn thư mục, Claude tự lấy bài về chấm. Claude đọc tên học sinh ngay trên bài làm.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1849a9">
-<title>Chụp bài lưu Drive</title>
+<title>Chụp bài kiểm tra</title>
 <meta name="description" content="Chụp bài kiểm tra, gộp các trang của mỗi bài thành một file PDF và lưu vào Google Drive.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -121,7 +121,7 @@ textarea.inp{min-height:160px;resize:vertical;font-size:15px}
 <body>
 <header class="top"><div class="top-in">
   <button class="btn icon-btn" id="btnBack" data-act="back" aria-label="Về màn hình chính" hidden>‹</button>
-  <h1 id="title">Chụp bài → Drive</h1>
+  <h1 id="title">Chụp bài kiểm tra</h1>
   <span id="sync"></span>
   <button class="btn icon-btn" data-act="settings" aria-label="Cài đặt">⚙︎</button>
 </div></header>
@@ -138,7 +138,7 @@ textarea.inp{min-height:160px;resize:vertical;font-size:15px}
    gửi lên Google Drive qua một Apps Script của chính thầy cô.
    Thư mục trên Drive: HK1 - <tên bài kiểm tra> / Lớp <lớp hoặc phòng>.
    Ảnh tạm và cài đặt chỉ lưu trên máy này. */
-const VERSION = '1.6';
+const VERSION = '1.7';
 const REPO = 'https://github.com/VTThinh28/chup-bai-drive';
 // App Chấm bài của thầy (trên Claude). Chụp xong bấm nút là mở app đó để lấy bài từ Drive về chấm.
 const CHAM_URL = 'https://claude.ai/artifact/6qu2PCcrr32zQvdRzk4ERP';
@@ -363,7 +363,7 @@ function makePdf(imgs, title) {
   const d = new Date(), z = v => String(v).padStart(2, '0');
   const tz = -d.getTimezoneOffset(), tzs = (tz >= 0 ? '+' : '-') + z(Math.floor(Math.abs(tz) / 60)) + "'" + z(Math.abs(tz) % 60) + "'";
   const date = 'D:' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + tzs;
-  obj(3, '<< /Title ' + pdfHexText(title) + ' /Producer ' + pdfHexText('Chụp bài → Drive ' + VERSION) + ' /CreationDate (' + date + ') >>');
+  obj(3, '<< /Title ' + pdfHexText(title) + ' /Producer ' + pdfHexText('Chụp bài kiểm tra ' + VERSION) + ' /CreationDate (' + date + ') >>');
   imgs.forEach((im, k) => {
     const P = 4 + 3 * k, I = P + 1, C = P + 2;
     const W = 595.28, H = Math.round(W * im.h / im.w * 100) / 100;
@@ -640,7 +640,7 @@ function render() {
   $('#btnBack').hidden = S.screen !== 'hs';
   if (S.screen === 'hs' && S.sid && S.recs.get(S.sid)) return renderPaper(main, foot, footIn);
   S.screen = 'list'; S.sid = null;
-  $('#title').textContent = 'Chụp bài → Drive';
+  $('#title').textContent = 'Chụp bài kiểm tra';
   foot.hidden = true;
   let h = '';
   if (!cfg.api || !cfg.key) {
